@@ -347,3 +347,28 @@ if (document.body.dataset.page === "kratiseis") fortoseKratiseis();
      if (forma) { forma.addEventListener("submit", ...); }
    Μπορείτε να χρησιμοποιήσετε τις steileAitima, deixeMinima
    και fortoseKratiseis. */
+
+   // ---------- Ακύρωση κράτησης ----------
+const formaAkyrosis = document.getElementById("forma-akyrosis");
+if (formaAkyrosis) {
+  formaAkyrosis.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const minima = document.getElementById("minima-akyrosis");
+    const kodikos = document.getElementById("akyrosi-kodikos").value.trim();
+    const email = document.getElementById("akyrosi-email").value.trim();
+
+    if (!kodikos || !email) {
+      deixeMinima(minima, "Συμπληρώστε κωδικό κράτησης και email.", "lathos");
+      return;
+    }
+
+    const apantisi = await steileAitima("DELETE", "api/bookings/" + encodeURIComponent(kodikos), { email });
+    if (apantisi.ok) {
+      deixeMinima(minima, apantisi.data.message, "epitixia");
+      formaAkyrosis.reset();
+      fortoseKratiseis();
+    } else {
+      deixeMinima(minima, apantisi.data.error || "Ο server δεν απαντά.", "lathos");
+    }
+  });
+}

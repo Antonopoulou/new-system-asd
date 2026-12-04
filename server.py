@@ -199,7 +199,22 @@ def not_found(e):
 @app.errorhandler(405)
 def not_allowed(e):
     return jsonify({"error": "Αυτή η μέθοδος δεν επιτρέπεται εδώ."}), 405
+# ---------- Ακύρωση κράτησης ----------
 
+@app.delete("/api/bookings/<code>")
+def cancel_booking(code):
+    data = request.get_json(silent=True) or {}
+    email = str(data.get("email", "")).strip()
+
+    with get_db() as db:
+        row = db.execute("SELECT email FROM bookings WHERE code = ?", (code,)).fetchone()
+        if row is None:
+            return jsonify({"error": "Δεν υπάρχει κράτηση με αυτόν τον κωδικό."}), 404
+        if row["email"].lower() != email.lower():
+            return jsonify({"error": "Το email δεν ταιριάζει με την κράτηση."}), 403
+        db.execute("DELETE FROM bookings WHERE code = ?", (code,))
+
+    return jsonify({"message": f"Η κράτηση {code} ακυρώθηκε."})
 
 if __name__ == "__main__":
     create_table()
